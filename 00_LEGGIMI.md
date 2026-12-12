@@ -8,7 +8,7 @@ la stessa agenda su tablet e PC la allinea con una copia cifrata nel proprio Goo
 È un software generico e autonomo: non contiene dati, nomi o collegamenti a nessun altro sistema.
 Arriva vuoto e lo riempie chi lo usa.
 
-Versione **0.11.0** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
+Versione **0.11.1** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
 revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive, adattamento al telefono.
 
 ## Provarla
@@ -185,7 +185,9 @@ tuo account, in 10 minuti:
    specifici che utilizzi con questa app») → **Aggiorna** → **Salva**.
 6. **Client → Crea client**: tipo **Applicazione web**, nome `Agenda`. In **Origini JavaScript autorizzate**
    metti gli indirizzi da cui apri l'agenda: **`https://lexv777.github.io`** (quella pubblicata: solo questo, senza
-   `/agenda` né «/» finale) e, se la usi anche sul PC dalla cartella, `http://localhost:8765`. Niente URI di reindirizzamento. **Crea** e copia l'**ID client**,
+   `/agenda` né «/» finale) e, se la usi anche sul PC dalla cartella, `http://localhost:8765`. In **URI di
+   reindirizzamento autorizzati** gli indirizzi completi, con la «/» finale: **`https://lexv777.github.io/agenda/`**
+   e `http://localhost:8765/` (servono all'iPhone, vedi sotto). **Crea** e copia l'**ID client**,
    quello che finisce con `.apps.googleusercontent.com`. Il «client secret» non serve: non metterlo da nessuna parte.
 7. Nell'agenda tocca la **nuvola** in alto (o ☰ → **Sincronizzazione con Drive…**), incolla l'ID client →
    **Collega Google Drive** → scegli il tuo account. Google avvisa che l'app non è verificata (è la tua, in prova):
@@ -196,7 +198,14 @@ tuo account, in 10 minuti:
 L'ID client non è un segreto (ogni sito che usa l'accesso con Google lo mostra), la frase sì. Per non doverlo
 incollare su ogni dispositivo sta in **`config.json`**, accanto a `index.html`: `{ "googleClientId": "…" }`. Chi apre
 l'agenda da quell'indirizzo preme solo **Collega Google Drive**. Quello dell'agenda pubblicata è nel progetto
-Google Cloud «Agenda» (`agenda-517519`), con origini `https://lexv777.github.io` e `http://localhost:8765`.
+Google Cloud «Agenda» (`agenda-517519`), con origini `https://lexv777.github.io` e `http://localhost:8765` e
+reindirizzamenti `https://lexv777.github.io/agenda/` e `http://localhost:8765/`.
+
+**Su iPhone** (app aggiunta alla schermata Home) la finestra di Google non torna all'agenda, e a volte la libreria
+di Google non arriva (rete lenta, un blocco contenuti di Safari). In questi casi l'agenda stessa va da Google e
+torna indietro con il permesso: la pagina si ricarica e il collegamento riprende da solo (scelta della frase,
+oppure allineamento). Il permesso torna nell'indirizzo e l'agenda lo toglie subito; un controllo casuale
+(`state`) scarta le risposte che non ha chiesto lei.
 
 ### Come si allinea
 
@@ -208,7 +217,8 @@ Google Cloud «Agenda» (`agenda-517519`), con origini `https://lexv777.github.i
   arancio serve un tocco; grigio senza rete; rosso qualcosa non va (toccala: l'avviso dice cosa; sul PC basta
   passarci sopra col mouse).
 - **Google dà il permesso per un'ora.** Dopo, la nuvola diventa arancio e all'apertura compare **Allinea**:
-  un tocco, la finestra di Google si apre e si richiude da sola. Senza quel tocco l'agenda funziona lo stesso
+  un tocco, la finestra di Google si apre e si richiude da sola (su iPhone l'agenda passa da Google e torna,
+  ricaricandosi). Senza quel tocco l'agenda funziona lo stesso
   e si allinea al tocco dopo.
 - Le impostazioni viaggiano con i dati (aspetto, ore della pagina, inizio dell'agenda, skill spente), tranne quelle
   del singolo dispositivo: la pagina dove eri, il «solo lo stilo scrive», la data dell'ultimo backup.

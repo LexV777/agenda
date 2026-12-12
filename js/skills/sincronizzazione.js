@@ -14,6 +14,9 @@
 
 const NOME_FILE = 'Agenda — dati cifrati.agenda';
 const PERMESSO = 'https://www.googleapis.com/auth/drive.file';
+const AUTORIZZA = 'https://accounts.google.com/o/oauth2/v2/auth';
+const RITORNO = 'locale.sincro.ritorno'; // { stato, scopo, clientId, ora } mentre si è da Google
+const ATTESA_RITORNO = 30 * 60 * 1000;
 const LIBRERIA_GOOGLE = 'https://accounts.google.com/gsi/client';
 const API = 'https://www.googleapis.com';
 const ITERAZIONI = 600000;
@@ -127,7 +130,7 @@ export default {
   id: 'sincronizzazione',
   nome: 'Sincronizzazione',
   descrizione: "La stessa agenda su tablet e PC: una copia cifrata con la tua frase segreta nel tuo Google Drive, che si allinea da sola.",
-  versione: '1.1.0',
+  versione: '1.2.0',
 
   installa(agenda) {
     const { h, cal } = agenda;
@@ -212,12 +215,68 @@ export default {
       return caricamento;
     }
 
-    /** Apre la finestra di Google. Va chiamata subito dopo un tocco: altrimenti il browser la blocca. */
-    function chiediPermesso(clientId) {
-      if (!globalThis.google?.accounts?.oauth2) {
-        caricaGoogle().catch(() => {});
-        return Promise.reject(new Error('Google non è ancora pronto: riprova fra un attimo'));
+    // Due strade per il permesso. Di solito una finestra di Google sopra l'agenda. Ma su iPhone, nell'app
+    // aggiunta alla schermata Home, quella finestra non torna all'agenda; e se la libreria di Google non è ancora
+    // arrivata (rete lenta, un blocco contenuti) non si può aprire. Allora l'agenda stessa va da Google e torna
+    // qui con il permesso nell'indirizzo (#access_token=…), che si legge e si cancella subito all'avvio.
+    const serveViaggio = () => navigator.standalone === true || !globalThis.google?.accounts?.oauth2;
+
+    function indirizzoRitorno() {
+      return location.origin + location.pathname.replace(/index\.html$/, '');
+    }
+
+    async function vaiDaGoogle(clientId, scopo) {
+      const stato = inBase64(crypto.getRandomValues(new Uint8Array(18))).replace(/[^A-Za-z0-9]/g, '');
+      await agenda.dati.salvaOra();
+      await agenda.impostazioni.scrivi(RITORNO, { stato, scopo, clientId, ora: Date.now() });
+      const u = new URL(AUTORIZZA);
+      u.search = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: indirizzoRitorno(),
+        response_type: 'token',
+        scope: PERMESSO,
+        include_granted_scopes: 'true',
+        state: stato,
+      }).toString();
+      location.assign(u.href);
+      return new Promise(() => {}); // l'agenda si chiude: riprende al ritorno
+    }
+
+    // la risposta di Google, se l'agenda si è appena aperta tornando da lì: tolta subito dall'indirizzo
+    const risposta = (() => {
+      const p = new URLSearchParams(location.hash.slice(1));
+      if (!p.has('state') || !(p.has('access_token') || p.has('error'))) return null;
+      history.replaceState(null, '', location.pathname + location.search);
+      return Object.fromEntries(p);
+    })();
+
+    /** Al ritorno da Google: controlla che sia la risposta attesa, tiene il permesso e riprende da dove si era. */
+    async function riprendiDaGoogle(r) {
+      const atteso = leggi(RITORNO);
+      await agenda.impostazioni.scrivi(RITORNO, null);
+      if (!atteso || atteso.stato !== r.state || Date.now() - atteso.ora > ATTESA_RITORNO) {
+        agenda.ui.avviso('La risposta di Google non era attesa: riprova dalla nuvola.', { durata: 8000 });
+        return;
       }
+      if (r.error) {
+        mostraStato(pronta() ? 'serve-permesso' : 'spento');
+        agenda.ui.avviso(r.error === 'access_denied' ? 'Google: permesso non dato.' : `Google ha rifiutato: ${r.error}.`, { durata: 9000 });
+        return;
+      }
+      if (!String(r.scope || '').split(' ').includes(PERMESSO)) {
+        mostraStato(pronta() ? 'serve-permesso' : 'spento');
+        agenda.ui.avviso("Serve il permesso sui file che l'agenda crea nel tuo Drive: riprova e lascia la casella spuntata.", { durata: 10000 });
+        return;
+      }
+      permesso = { valore: r.access_token, scade: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
+      await agenda.impostazioni.scrivi(PASS, permesso);
+      if (atteso.scopo === 'collega') await dopoPermesso(atteso.clientId);
+      else await tocca();
+    }
+
+    /** Chiede il permesso a Google. Va chiamata subito dopo un tocco: altrimenti il browser blocca la finestra. */
+    function chiediPermesso(clientId, scopo = 'allinea') {
+      if (serveViaggio()) return vaiDaGoogle(clientId, scopo);
       return new Promise((ok, ko) => {
         const oauth = globalThis.google.accounts.oauth2;
         const cliente = oauth.initTokenClient({
@@ -625,7 +684,18 @@ export default {
 
       const clientId = id.value.trim();
       try {
-        await chiediPermesso(clientId); // subito, dentro il tocco
+        await chiediPermesso(clientId, 'collega'); // subito, dentro il tocco
+      } catch (e) {
+        mostraStato(pronta() ? 'errore' : 'spento', e.message);
+        agenda.ui.avviso(`Collegamento non riuscito: ${e.message || e}.`, { durata: 10000 });
+        return;
+      }
+      await dopoPermesso(clientId);
+    }
+
+    /** Il collegamento, una volta avuto il permesso: cerca il file su Drive, oppure lo crea con una frase nuova. */
+    async function dopoPermesso(clientId) {
+      try {
         await salvaConf({ clientId });
         const file = await cercaFile();
         if (file) {
@@ -742,6 +812,10 @@ export default {
     }, OGNI);
 
     agenda.aggancia('avvio', () => {
+      if (risposta) {
+        riprendiDaGoogle(risposta).catch(e => agenda.ui.avviso(`Collegamento non riuscito: ${e.message || e}.`, { durata: 10000 }));
+        return;
+      }
       if (!pronta()) {
         mostraStato('spento');
         return;
