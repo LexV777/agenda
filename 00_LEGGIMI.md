@@ -8,7 +8,7 @@ la stessa agenda su tablet e PC la allinea con una copia cifrata nel proprio Goo
 È un software generico e autonomo: non contiene dati, nomi o collegamenti a nessun altro sistema.
 Arriva vuoto e lo riempie chi lo usa.
 
-Versione **0.10.0** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
+Versione **0.10.1** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
 revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive.
 
 ## Provarla
@@ -184,7 +184,10 @@ tuo account, in 10 minuti:
    quattro o cinque parole a caso) e ripetila.
 8. Sull'altro dispositivo: stessa voce, stesso ID client, e la frase già scelta. Le due agende si uniscono.
 
-L'ID client non è un segreto (ogni sito che usa l'accesso con Google lo mostra), la frase sì.
+L'ID client non è un segreto (ogni sito che usa l'accesso con Google lo mostra), la frase sì. Per non doverlo
+incollare su ogni dispositivo sta in **`config.json`**, accanto a `index.html`: `{ "googleClientId": "…" }`. Chi apre
+l'agenda da quell'indirizzo preme solo **Collega Google Drive**. Quello dell'agenda pubblicata è nel progetto
+Google Cloud «Agenda» (`agenda-517519`), con origini `https://lexv777.github.io` e `http://localhost:8765`.
 
 ### Come si allinea
 

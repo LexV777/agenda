@@ -9,7 +9,8 @@
 // più recente, le cancellate restano cancellate); se qui c'è qualcosa in più, si rimanda su tutto, cifrato.
 // L'agenda vede solo i file che crea lei (permesso «drive.file»), non il resto del Drive.
 // Google concede il permesso per un'ora: dopo ci vuole un tocco sulla nuvola, perché la sua finestra si apre solo
-// dopo un tocco. Serve un «ID client» di Google, che si crea una volta sola (guida in 00_LEGGIMI.md).
+// dopo un tocco. Serve un «ID client» di Google, che si crea una volta sola (guida in 00_LEGGIMI.md): chi pubblica
+// l'agenda lo può mettere in config.json accanto a index.html ({ "googleClientId": "…" }), così non va incollato.
 
 const NOME_FILE = 'Agenda — dati cifrati.agenda';
 const PERMESSO = 'https://www.googleapis.com/auth/drive.file';
@@ -126,7 +127,7 @@ export default {
   id: 'sincronizzazione',
   nome: 'Sincronizzazione',
   descrizione: "La stessa agenda su tablet e PC: una copia cifrata con la tua frase segreta nel tuo Google Drive, che si allinea da sola.",
-  versione: '1.0.0',
+  versione: '1.1.0',
 
   installa(agenda) {
     const { h, cal } = agenda;
@@ -138,6 +139,18 @@ export default {
     const sicuro = () => !!globalThis.crypto?.subtle && isSecureContext;
     const pronta = () => !!(conf?.clientId && conf.fileId && conf.sale && chiave instanceof CryptoKey);
     const permessoValido = () => (permesso?.valore && permesso.scade > Date.now() + 30000 ? permesso.valore : null);
+
+    /** L'ID client messo da chi ha pubblicato l'agenda in config.json (se c'è). */
+    async function idDalSito() {
+      try {
+        const r = await fetch('config.json', { cache: 'no-cache' });
+        if (!r.ok) return '';
+        const id = String((await r.json())?.googleClientId || '').trim();
+        return FORMA_ID_CLIENT.test(id) ? id : '';
+      } catch {
+        return '';
+      }
+    }
 
     async function salvaConf(parti) {
       conf = { ...(conf || {}), ...parti };
@@ -568,7 +581,8 @@ export default {
       id.spellcheck = false;
       id.setAttribute('autocapitalize', 'off');
       id.placeholder = '…apps.googleusercontent.com';
-      id.value = conf?.clientId || '';
+      const dalSito = await idDalSito();
+      id.value = conf?.clientId || dalSito;
       corpo.append(
         h('p', null, "L'agenda tiene una copia di tutto in un file del tuo Google Drive e si allinea da sola fra tablet e PC."),
         h(
@@ -576,9 +590,15 @@ export default {
           null,
           "Il file si cifra qui, prima di partire, con una frase segreta che scegli tu: né Google né altri lo possono leggere. L'agenda vede solo i file che crea lei, non il resto del tuo Drive.",
         ),
-        riga('ID client Google', id),
-        h('p', 'nota-sincro', 'Si crea una volta sola: la guida è nel file 00_LEGGIMI.md, alla voce «Sincronizzazione».'),
       );
+      if (dalSito && id.value === dalSito) {
+        corpo.append(h('p', 'nota-sincro', "L'ID client Google è già impostato per questo indirizzo: basta collegare."));
+      } else {
+        corpo.append(
+          riga('ID client Google', id),
+          h('p', 'nota-sincro', 'Si crea una volta sola: la guida è nel file 00_LEGGIMI.md, alla voce «Sincronizzazione».'),
+        );
+      }
       const esito = agenda.ui.finestra({
         titolo: 'Sincronizzazione con Google Drive',
         corpo,
@@ -599,7 +619,8 @@ export default {
         }
       });
       if (bottone) bottone.disabled = !valida();
-      setTimeout(() => id.focus(), 0);
+      if (id.isConnected) setTimeout(() => id.focus(), 0);
+      else setTimeout(() => bottone?.focus(), 0);
       if (!(await esito)) return;
 
       const clientId = id.value.trim();
