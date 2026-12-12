@@ -15,6 +15,7 @@ export default [
   'progetti.js',
   'revisione.js',
   'annotazione.js',
+  'messaggio-vocale.js',
   'backup.js',
   'sincronizzazione.js',
   'tema-ravenna.js',

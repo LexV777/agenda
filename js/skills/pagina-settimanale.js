@@ -56,6 +56,7 @@ export default {
     agenda.destinazione({
       id: 'settimana',
       etichetta: 'Nella settimana',
+      descrizione: "una riga nella doppia pagina della settimana, nella casella di quel giorno: per le cose dette «questa settimana» o «la settimana prossima» senza un giorno preciso (in quel caso il giorno è il lunedì di quella settimana, o oggi se è la settimana in corso)",
       ordine: 40,
       async scrivi({ iso, ora, testo }) {
         const sett = agenda.settimana(iso);

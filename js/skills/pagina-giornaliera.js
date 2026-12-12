@@ -103,6 +103,7 @@ export default {
     agenda.destinazione({
       id: 'appuntamento',
       etichetta: 'Appuntamento',
+      descrizione: "un impegno a un'ora precisa: va sulla riga di quell'ora nella pagina del giorno",
       ordine: 10,
       conOra: true,
       async scrivi({ iso, ora, testo }) {
@@ -120,6 +121,7 @@ export default {
     agenda.destinazione({
       id: 'da-fare',
       etichetta: 'Da fare',
+      descrizione: 'una cosa da fare quel giorno, da spuntare quando è fatta',
       ordine: 20,
       async scrivi({ iso, ora, testo }) {
         const riga = ora ? `${ora} ${testo}` : testo;
@@ -137,6 +139,7 @@ export default {
     agenda.destinazione({
       id: 'nota',
       etichetta: 'Nota',
+      descrizione: "un appunto, un'idea o un promemoria su quel giorno, senza un'ora precisa e senza niente da spuntare",
       ordine: 30,
       scrivi: ({ iso, ora, testo }) => inNota(iso, ora ? `${ora} ${testo}` : testo),
     });

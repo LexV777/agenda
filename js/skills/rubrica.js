@@ -358,6 +358,68 @@ export default {
       etichetta: campo => (campo in ETICHETTE ? ETICHETTE[campo] : ''),
     });
 
+    // ---------- compilata da fuori (il messaggio vocale) ----------
+
+    /** «0000-05-03» (anno non detto) o «1980-05-03» → «05-03» o «1980-05-03»; null se non è una data vera. */
+    function compleannoDa(v) {
+      const x = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
+      if (!x) return null;
+      const anno = x[1] && x[1] !== '0000' ? x[1] : '';
+      const [m, g] = [Number(x[2]), Number(x[3])];
+      const d = new Date(Number(anno || 2000), m - 1, g, 12); // il 2000 è bisestile: il 29 febbraio vale
+      if (d.getMonth() !== m - 1 || d.getDate() !== g) return null;
+      return `${anno ? `${anno}-` : ''}${due(m)}-${due(g)}`;
+    }
+    const CAMPI_SCHEDA = [
+      { id: 'nome', etichetta: 'nome', spiega: 'nome di battesimo' },
+      { id: 'cognome', etichetta: 'cognome', spiega: 'cognome' },
+      { id: 'azienda', etichetta: 'azienda', spiega: 'azienda o ente per cui lavora' },
+      { id: 'ruolo', etichetta: 'ruolo', spiega: 'ruolo o mestiere' },
+      { id: 'telefono', etichetta: 'telefono', spiega: 'numero di telefono, a gruppi di cifre come è stato detto' },
+      { id: 'email', etichetta: 'email', spiega: 'indirizzo email in minuscolo («chiocciola» è @, «punto» è .)' },
+      { id: 'indirizzo', etichetta: 'indirizzo', spiega: 'indirizzo postale' },
+      { id: 'compleanno', etichetta: 'compleanno', spiega: "data di nascita AAAA-MM-GG; se l'anno non è detto, 0000 (il 3 maggio è 0000-05-03)" },
+      { id: 'note', etichetta: 'nota', spiega: 'una cosa da ricordare su questa persona: si aggiunge alle sue note' },
+    ];
+    const conNome = v => [...contatti].find(([, c]) => completo(v) && chiave(completo(c)) === chiave(completo(v)))?.[0];
+    /** Quello che si scriverà davvero: la scheda giusta (anche ritrovata per nome) e solo i valori che cambiano. */
+    function prepara({ rif, valori }) {
+      const id = (rif && contatti.has(rif) && rif) || conNome(valori) || null;
+      const c = (id && contatti.get(id)) || {};
+      const pronti = {};
+      for (const { id: k } of CAMPI_SCHEDA) {
+        let v = t(valori, k);
+        if (!v) continue;
+        if (k === 'compleanno' && !(v = compleannoDa(v))) continue;
+        if ((k === 'nome' || k === 'cognome') && t(c, k)) continue; // il nome di chi c'è già non cambia a voce
+        if (k !== 'note' && t(c, k) === v) continue;
+        pronti[k] = v;
+      }
+      return { rif: id, valori: pronti };
+    }
+    agenda.scheda({
+      id: 'rubrica',
+      etichetta: 'Rubrica',
+      descrizione: 'una persona in rubrica: recapiti, compleanno, cose da ricordare su di lei. Solo dati sulla persona: un impegno con lei è una riga del giorno',
+      ordine: 10,
+      campi: CAMPI_SCHEDA,
+      esistenti: () => [...contatti].map(([rif, c]) => ({ rif, titolo: inElenco(c), nota: t(c, 'azienda') })),
+      titolo: v => completo(v) || t(v, 'azienda') || 'Nuovo contatto',
+      prepara,
+      async scrivi({ rif, valori }) {
+        const p = prepara({ rif, valori });
+        const id = p.rif || nuovoId();
+        await agenda.dati.aggiorna(id, r => {
+          const c = (r.campi ??= {});
+          for (const [k, v] of Object.entries(p.valori)) c[k] = k === 'note' && t(c, 'note') ? `${t(c, 'note')}\n${v}` : v;
+        });
+        ricorda(await agenda.dati.leggi(id));
+        agenda.aggiornaFasce();
+        const c = contatti.get(id) || {};
+        return { id, titolo: completo(c) || t(c, 'azienda') || 'Contatto', apri: () => apri({ id }) };
+      },
+    });
+
     agenda.strumento({ id: 'rubrica', titolo: 'Rubrica', icona: ICONA, tipo: 'azione', ordine: -8, azione: () => apri() });
     agenda.voceMenu({ id: 'rubrica', etichetta: 'Rubrica', ordine: 7, azione: () => apri() });
   },

@@ -496,6 +496,75 @@ export default {
       etichetta: campo => (campo in ETICHETTE ? ETICHETTE[campo] : PASSO.test(campo) ? 'da fare' : ''),
     });
 
+    // ---------- compilata da fuori (il messaggio vocale) ----------
+
+    const dataVera = s => FORMA_DATA.test(s) && cal.dataISO(cal.daISO(s)) === s;
+    // lo stato detto a parole → come si salva ('' = in corso) → come si legge
+    const STATO_DETTO = { 'in corso': '', aperto: '', 'in attesa': 'attesa', attesa: 'attesa', sospeso: 'attesa', chiuso: 'chiuso', finito: 'chiuso' };
+    const STATO_LETTO = { '': 'in corso', attesa: 'in attesa', chiuso: 'chiuso' };
+    const CAMPI_SCHEDA = [
+      { id: 'nome', etichetta: 'nome', spiega: 'nome breve del progetto, senza #' },
+      { id: 'obiettivo', etichetta: 'obiettivo', spiega: 'a cosa serve, cosa deve ottenere' },
+      { id: 'scadenza', etichetta: 'scadenza', spiega: 'data entro cui va finito, AAAA-MM-GG' },
+      { id: 'stato', etichetta: 'stato', spiega: '«in corso», «in attesa» o «chiuso», solo se il messaggio cambia lo stato' },
+      { id: 'persone', etichetta: 'persone', spiega: 'persone coinvolte, nome e cognome separati da virgole: si aggiungono a quelle che ci sono' },
+      { id: 'note', etichetta: 'nota', spiega: 'altro da ricordare sul progetto: si aggiunge alle sue note' },
+      { id: 'fare', etichetta: 'da fare', spiega: 'cose da fare per il progetto senza un giorno preciso, una per voce', elenco: true },
+    ];
+    const conNome = v => [...progetti].find(([, c]) => t(v, 'nome') && chiave(t(c, 'nome')) === chiave(canonico(v.nome)))?.[0];
+    const elencoPersone = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean);
+    /** Quello che si scriverà davvero: il progetto giusto (anche ritrovato per nome) e solo i valori che cambiano. */
+    function prepara({ rif, valori }) {
+      const id = (rif && progetti.has(rif) && rif) || conNome(valori) || null;
+      const c = (id && progetti.get(id)) || {};
+      const v = k => t(valori, k);
+      const pronti = {};
+      if (canonico(v('nome')) && !t(c, 'nome')) pronti.nome = canonico(v('nome'));
+      if (v('obiettivo') && v('obiettivo') !== t(c, 'obiettivo')) pronti.obiettivo = v('obiettivo');
+      if (dataVera(v('scadenza')) && v('scadenza') !== t(c, 'scadenza')) pronti.scadenza = v('scadenza');
+      const stato = STATO_DETTO[v('stato').toLowerCase()];
+      if (stato !== undefined && stato !== (c.stato || '')) pronti.stato = STATO_LETTO[stato];
+      const gia = elencoPersone(c.persone);
+      const nuove = elencoPersone(v('persone')).filter(p => !gia.some(g => chiave(g) === chiave(p)));
+      if (nuove.length) pronti.persone = nuove.join(', ');
+      if (v('note')) pronti.note = v('note');
+      const fare = (Array.isArray(valori?.fare) ? valori.fare : []).map(f => String(f ?? '').trim()).filter(Boolean);
+      if (fare.length) pronti.fare = fare;
+      return { rif: id, valori: pronti };
+    }
+    agenda.scheda({
+      id: 'progetti',
+      etichetta: 'Progetti',
+      descrizione: 'un #progetto: obiettivo, scadenza, stato, persone coinvolte e cose da fare senza un giorno preciso',
+      ordine: 20,
+      campi: CAMPI_SCHEDA,
+      esistenti: () => [...progetti].map(([rif, c]) => ({ rif, titolo: nomeDi(c), nota: c.stato ? STATO_LETTO[c.stato] : '' })),
+      titolo: v => (canonico(v?.nome) ? `#${canonico(v.nome)}` : 'Nuovo progetto'),
+      prepara,
+      async scrivi({ rif, valori }) {
+        const p = prepara({ rif, valori });
+        const id = p.rif || nuovoId();
+        const v = p.valori;
+        await agenda.dati.aggiorna(id, r => {
+          const c = (r.campi ??= {});
+          for (const k of ['nome', 'obiettivo', 'scadenza']) if (v[k]) c[k] = v[k];
+          if (v.stato) {
+            const s = STATO_DETTO[v.stato];
+            if (s) c.stato = s;
+            else delete c.stato;
+          }
+          if (v.persone) c.persone = [...elencoPersone(c.persone), ...elencoPersone(v.persone)].join(', ');
+          if (v.note) c.note = t(c, 'note') ? `${t(c, 'note')}\n${v.note}` : v.note;
+          const usati = Object.keys(c).map(k => /^(?:fare|fatto)-(\d+)$/.exec(k)?.[1]).filter(Boolean).map(Number);
+          let n = Math.max(0, ...usati) + 1;
+          for (const f of v.fare || []) c[`fare-${n++}`] = f;
+        });
+        ricorda(await agenda.dati.leggi(id));
+        agenda.aggiornaFasce();
+        return { id, titolo: nomeDi(progetti.get(id) || {}), apri: () => apri({ id }) };
+      },
+    });
+
     agenda.strumento({ id: 'progetti', titolo: 'Progetti', icona: ICONA, tipo: 'azione', ordine: -7, azione: () => apri() });
     agenda.voceMenu({ id: 'progetti', etichetta: 'Progetti', ordine: 8, azione: () => apri() });
   },

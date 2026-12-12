@@ -423,6 +423,53 @@ export default {
       persone: (campo, rec) => campo === 'chi' && !rec.id.endsWith(RETRO), // «con chi» sono persone anche senza @
     });
 
+    // ---------- compilata da fuori (il messaggio vocale): sempre una scheda nuova ----------
+
+    const dataVera = s => FORMA_DATA.test(s) && cal.dataISO(cal.daISO(s)) === s;
+    /** Quello che si scriverà davvero: il giorno (oggi, se manca o non è una data vera), l'ora e la data valide. */
+    function prepara({ valori }) {
+      const v = k => String(valori?.[k] ?? '').trim();
+      const pronti = { giorno: dataVera(v('giorno')) ? v('giorno') : cal.oggiISO() };
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v('ora'))) pronti.ora = v('ora');
+      for (const k of ['chi', 'dove', 'parlato', 'deciso', 'azione']) if (v(k)) pronti[k] = v(k);
+      if (dataVera(v('entro'))) pronti.entro = v('entro');
+      return { rif: null, valori: pronti };
+    }
+    agenda.scheda({
+      id: 'incontri',
+      etichetta: 'Incontro',
+      descrizione:
+        "la scheda di un incontro già avvenuto (riunione, visita, telefonata importante): con chi, di cosa si è parlato, cosa si è deciso, la prossima azione. Un appuntamento futuro non è un incontro: è una riga del giorno",
+      ordine: 30,
+      campi: [
+        { id: 'giorno', etichetta: 'giorno', spiega: "giorno dell'incontro AAAA-MM-GG (oggi, se non è detto)" },
+        { id: 'ora', etichetta: 'ora', spiega: "ora dell'incontro HH:MM, se è detta" },
+        { id: 'chi', etichetta: 'con chi', spiega: 'con chi: nome e cognome, separati da virgole' },
+        { id: 'dove', etichetta: 'dove', spiega: 'dove' },
+        { id: 'parlato', etichetta: 'parlato', spiega: 'di cosa si è parlato' },
+        { id: 'deciso', etichetta: 'deciso', spiega: 'cosa si è deciso' },
+        { id: 'azione', etichetta: 'prossima azione', spiega: "la prossima cosa da fare dopo l'incontro" },
+        { id: 'entro', etichetta: 'entro', spiega: 'entro quando va fatta la prossima azione, AAAA-MM-GG' },
+      ],
+      titolo: v => (String(v?.chi ?? '').trim() ? `Incontro con ${String(v.chi).trim()}` : 'Incontro'),
+      prepara,
+      async scrivi({ valori }) {
+        const { giorno: iso, ...campi } = prepara({ valori }).valori;
+        const v = k => campi[k] || '';
+        const id = `${PREFISSO}${iso}:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+        await agenda.dati.aggiorna(id, r => {
+          r.creato = Date.now();
+          r.campi = campi;
+        });
+        schede.set(id, riassumi(agenda.dati.inMemoria(id)));
+        cambiate();
+        agenda.aggiornaFasce();
+        // la scheda è un foglio nuovo del libro: se è nell'anno aperto si rifà il piano, restando sulla stessa pagina
+        if (agenda.libro?.anno === Number(iso.slice(0, 4))) await agenda.libro.ricostruisci();
+        return { id, titolo: v('chi') ? `Incontro con ${v('chi')}` : 'Incontro', apri: () => apri(id, iso) };
+      },
+    });
+
     agenda.voceMenu({ id: 'nuovo-incontro', etichetta: 'Nuovo incontro oggi', ordine: 20, azione: () => nuova(cal.oggiISO()) });
     agenda.voceMenu({ id: 'elenco-incontri', etichetta: 'Elenco degli incontri', ordine: 21, azione: elenco });
   },

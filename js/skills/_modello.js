@@ -34,10 +34,19 @@
 //        'in-arrivo' = cosa c'è già scritto per quella settimana (con `iso` del giorno, senza = tutta la settimana).
 //        Con pagina + record + campo chi le mostra porta a quel campo e lo fa lampeggiare; `vai` come nella fascia.
 //   agenda.leggiElenco(nome, contesto)        → tutte le voci di quel nome, in ordine; ognuna sa la sua `skill`
-//   agenda.destinazione({ id, etichetta, ordine, conOra, async scrivi({ iso, ora, testo }) { return { pagina, record, campo, posizione, nota } } })
-//        un posto dove si può scrivere una riga in un giorno (lo usa l'annotazione veloce). conOra: vuole un'ora
-//        'hh:mm' (un appuntamento). Le pagine di base offrono appuntamento, da fare, nota e la casella della settimana.
+//   agenda.destinazione({ id, etichetta, descrizione, ordine, conOra, async scrivi({ iso, ora, testo }) { return { pagina, record, campo, posizione, nota } } })
+//        un posto dove si può scrivere una riga in un giorno (lo usano l'annotazione veloce e il messaggio vocale).
+//        conOra: vuole un'ora 'hh:mm' (un appuntamento). descrizione: cosa ci va, detto per il modello linguistico
+//        del messaggio vocale. Le pagine di base offrono appuntamento, da fare, nota e la casella della settimana;
+//        le priorità offrono «priorità».
 //   agenda.destinazioni()                     → i posti, in ordine
+//   agenda.scheda({ id, etichetta, descrizione, ordine, campi: [{ id, etichetta, spiega, elenco }], esistenti(), titolo(valori),
+//        prepara({ rif, valori }), async scrivi({ rif, valori }) { return { id, titolo, apri() } } })
+//        una scheda che la skill sa compilare da fuori (la usa il messaggio vocale): rubrica, progetti, incontri.
+//        esistenti() → [{ rif, titolo, nota }] quelle già scritte; prepara → { rif, valori } quello che scriverà
+//        davvero (per mostrarlo prima); scrivi crea (rif null) o aggiorna. Un valore vuoto non cambia niente; come
+//        unire il resto (aggiungere alle note, non cambiare un nome…) lo decide la skill.
+//   agenda.schede()                           → le schede, in ordine
 //   agenda.vociFascia(iso)                    → le voci della fascia di quel giorno, senza disegnarle
 //   agenda.settimana(data)                    → { lunedi, giorni, iso, anno, numero, chiave, intervallo } della settimana
 //   agenda.esisteTipo(tipo)                     c'è una skill che disegna quel tipo di pagina?

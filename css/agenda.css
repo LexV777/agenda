@@ -557,3 +557,52 @@ dialog.finestra::backdrop { background: rgba(0, 0, 0, .4); }
 .sincro .mostra-sincro input { width: 20px; height: 20px; margin: 0; }
 .sincro .resa-sincro { min-height: 1.4em; margin: 0; color: #7a7363; font-size: 14px; }
 .sincro .resa-sincro.errore-sincro { color: var(--rosso); }
+
+/* ---------- messaggio vocale (skill «messaggio-vocale»: il bottone col microfono e la sua finestra) ---------- */
+
+.voce-veloce {
+  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 40;
+  display: grid; place-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--pelle); color: #f3ecdc; box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+}
+.voce-veloce.sopra-annota { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 62px); }
+.voce-veloce:active { transform: scale(.94); }
+.voce-veloce svg, .parla-voce svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+dialog.finestra-voce { width: min(600px, 94vw); }
+.messaggio-voce, .anteprima-voce { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.testo-voce {
+  width: 100%; min-height: 9em; padding: 10px 12px; border: 1px solid var(--filetto); border-radius: 10px; background: #fff;
+  color: var(--inchiostro-testo); font: 18px/1.45 var(--serif); resize: vertical;
+}
+.riga-voce { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.parla-voce { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px 0 12px; }
+.parla-voce svg { width: 22px; height: 22px; }
+.parla-voce[aria-pressed="true"] { border-color: var(--rosso); color: var(--rosso); animation: ascolto-voce 1.2s ease-in-out infinite alternate; }
+@keyframes ascolto-voce { from { box-shadow: 0 0 0 0 rgba(178, 53, 46, .35); } to { box-shadow: 0 0 0 6px rgba(178, 53, 46, 0); } }
+.stato-voce, .detto-voce { color: var(--stampa-chiaro); font: 14px var(--sans); }
+.nota-voce { color: var(--stampa-chiaro); font: 13px var(--sans); }
+.link-voce { padding: 0; border: 0; background: none; color: var(--stampa); font: 600 13px var(--sans); text-decoration: underline; }
+.errore-voce { color: var(--rosso); font: 15px var(--sans); }
+.errore-voce:empty { display: none; }
+.chiave-voce { padding: 10px 12px; border: 1px solid var(--filetto); border-radius: 10px; background: #fff; font: 15px var(--sans); }
+.chiave-voce .riga-voce { margin-top: 6px; }
+.campo-chiave-voce { flex: 1; min-width: 12em; }
+.attesa-voce { padding: 18px 0; color: var(--stampa-chiaro); font: 16px var(--sans); }
+.dubbi-voce { padding: 8px 12px; border-left: 3px solid var(--oro); background: rgba(214, 190, 134, .14); font: 15px var(--sans); }
+.voci-voce { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.voce-voce { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 1px solid var(--filetto); border-radius: 10px; background: #fff; }
+.voce-voce.tolta { opacity: .45; }
+.voce-voce.manca-voce { border-color: var(--rosso); }
+.voce-voce.manca-voce .detto-voce { color: var(--rosso); }
+.tieni-voce { flex: none; width: 22px; height: 22px; margin: 10px 0 0; }
+.dati-voce { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.scritta-voce { width: 100%; color: var(--inchiostro-testo); font: 17px var(--serif); }
+.fila-voce { display: flex; flex-wrap: wrap; gap: 6px; }
+.posto-voce { height: 42px; padding: 0 8px; border: 1px solid var(--filetto); border-radius: 8px; background: #fff; color: var(--stampa); font: 600 14px var(--sans); }
+.giorno-voce { flex: 1 1 9.5em; }
+.ora-voce { flex: 0 1 7em; }
+.titolo-scheda-voce { padding-top: 6px; font: 15px var(--sans); }
+.nuova-voce { margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: var(--carta-retro); color: var(--stampa-chiaro); font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .05em; }
+.campi-scheda-voce { margin: 0; padding-left: 1.1em; color: var(--inchiostro-testo); font: 16px var(--serif); }
+.etichetta-voce { color: var(--stampa-chiaro); font: 13px var(--sans); }
+@media (prefers-reduced-motion: reduce) { .parla-voce[aria-pressed="true"] { animation: none; } }

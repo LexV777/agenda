@@ -16,7 +16,7 @@ import * as testi from './core/testi.js';
 import { registraPagineNucleo } from './core/pagine-nucleo.js';
 import ELENCO_SKILL from './skills/indice.js';
 
-export const VERSIONE = '0.11.1';
+export const VERSIONE = '0.12.0';
 
 let ridisegnaQuandoLibero = () => {};
 
@@ -62,13 +62,27 @@ function creaAgenda() {
     },
     /**
      * Un posto dove si può scrivere una riga in un giorno (es. le ore e le cose da fare della pagina del giorno):
-     * lo usa l'annotazione veloce. scrivi({ iso, ora, testo }) scrive e dice dove: { pagina, record, campo,
-     * posizione, nota }. conOra: il posto vuole un'ora ('hh:mm'), come un appuntamento.
+     * lo usano l'annotazione veloce e il messaggio vocale. scrivi({ iso, ora, testo }) scrive e dice dove: { pagina,
+     * record, campo, posizione, nota }. conOra: il posto vuole un'ora ('hh:mm'), come un appuntamento.
+     * descrizione: cosa ci va, detto per chi sceglie il posto al posto dell'utente (il messaggio vocale).
      */
     destinazione(def) {
       registro.destinazioni.push({ ordine: 50, conOra: false, ...def, skill: chi() });
     },
     destinazioni: () => [...registro.destinazioni].sort((a, b) => a.ordine - b.ordine),
+    /**
+     * Una scheda che la skill sa compilare da fuori (la usa il messaggio vocale): una persona in rubrica, un progetto,
+     * un incontro. campi: [{ id, etichetta, spiega, elenco }] (spiega = cosa ci va, detto per chi compila; elenco =
+     * più voci). esistenti() → [{ rif, titolo, nota }] le schede già scritte, per aggiornarle invece di rifarle.
+     * titolo(valori) → come si chiama una scheda nuova. prepara({ rif, valori }) → { rif, valori }: cosa scriverà
+     * davvero (la scheda ritrovata anche per nome, solo i valori che cambiano), per mostrarlo prima. scrivi({ rif,
+     * valori }) crea (rif null) o aggiorna e dice { id, titolo, apri() }. Un valore vuoto non cambia niente: come
+     * unire il resto (aggiungere alle note, non cambiare un nome…) lo decide la skill.
+     */
+    scheda(def) {
+      registro.schede.push({ ordine: 50, ...def, skill: chi() });
+    },
+    schede: () => [...registro.schede].sort((a, b) => a.ordine - b.ordine),
     async leggiElenco(nome, contesto) {
       const defs = registro.elenchi.filter(e => e.nome === nome).sort((a, b) => a.ordine - b.ordine);
       const esiti = await Promise.all(

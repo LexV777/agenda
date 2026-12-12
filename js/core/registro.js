@@ -12,7 +12,8 @@ export const registro = {
   allegati: [],        // pagine da inserire subito dopo le pagine di un certo tipo: { dopo, pagine(pagina, anno) }
   fasce: [],           // voci per la fascia del giorno: { voci(iso), azioni(iso), ordine }
   riquadri: [],        // riquadri da scrivere che le pagine ospitano: { posto, disegna(el, contesto), ordine }
-  destinazioni: [],    // posti dove scrivere una riga in un giorno (annotazione veloce): { id, etichetta, conOra, scrivi({ iso, ora, testo }), ordine }
+  destinazioni: [],    // posti dove scrivere una riga in un giorno (annotazione veloce, messaggio vocale): { id, etichetta, descrizione, conOra, scrivi({ iso, ora, testo }), ordine }
+  schede: [],          // schede che una skill sa compilare da fuori (messaggio vocale): { id, etichetta, descrizione, campi, esistenti(), titolo(valori), scrivi({ rif, valori }), ordine }
   elenchi: [],         // voci che le skill danno a chi le chiede per nome (es. 'aperte' di una settimana): { nome, voci(contesto), ordine }
   cercabili: [],       // come si leggono i dati salvati: { prefisso, pagina(id, rec) | apri(id, campo) + titolo(rec), etichetta(campo, rec), persone(campo, rec), persona(rec) }
   strumenti: [],       // bottoni della barra (penna, gomma, …)

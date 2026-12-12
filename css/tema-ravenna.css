@@ -89,6 +89,7 @@
 [data-tema="ravenna"] .azione-riquadro { border-color: var(--verde); color: var(--verde-scuro); }
 [data-tema="ravenna"] .gruppo-revisione { color: var(--stampa); font-weight: 600; }
 [data-tema="ravenna"] .annota-veloce { background: var(--verde); color: #fff; font-weight: 400; }
+[data-tema="ravenna"] .voce-veloce { background: var(--verde); color: #fff; }
 [data-tema="ravenna"] .posto-annotazione[aria-pressed="true"] { border-color: var(--verde); background: var(--verde); }
 [data-tema="ravenna"] .campo-annotazione:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: var(--verde); }
 [data-tema="ravenna"] .segno-revisione { color: var(--verde); }

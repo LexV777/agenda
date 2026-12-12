@@ -8,8 +8,9 @@ la stessa agenda su tablet e PC la allinea con una copia cifrata nel proprio Goo
 È un software generico e autonomo: non contiene dati, nomi o collegamenti a nessun altro sistema.
 Arriva vuoto e lo riempie chi lo usa.
 
-Versione **0.11.1** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
-revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive, adattamento al telefono.
+Versione **0.12.0** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
+revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive, adattamento al telefono,
+messaggio vocale letto da un'AI.
 
 ## Provarla
 
@@ -141,6 +142,31 @@ Se un giorno la licenza lo permette, basta toglierlo da `ESCLUSI` nello script.
   doppia pagina). **Invio** o **Metti in agenda** salva; l'avviso dice dove è andata e **Vai** porta lì. Se a
   quell'ora c'è già scritto qualcosa si aggiunge dopo un « · »; un'ora fuori da quelle della pagina e le righe da fare
   piene finiscono nelle note, e l'avviso lo dice.
+- **Messaggio vocale**: il bottone tondo con il **microfono**, sopra il «+» (o ☰ → **Messaggio vocale**). Si tocca
+  **Parla** e si dice tutto di seguito, anche più cose insieme: «domani alle 10 dentista, giovedì chiamare Mario
+  Bianchi per il preventivo, la priorità di lunedì è chiudere il preventivo, il compleanno di Laura Neri è il 3
+  maggio, oggi ho visto Mario: abbiamo deciso di aspettare la banca, lo richiamo entro il 21». Si può anche
+  scrivere o correggere il testo nella casella. **Capisci** lo manda all'AI (Claude Haiku 5.5 di Anthropic), che
+  lo divide in voci e sceglie per ognuna il posto: **appuntamento** (con l'ora), **da fare**, **priorità** del
+  giorno, **nota**, casella **nella settimana**, oppure una scheda di **rubrica** (nuova o da aggiornare),
+  **progetti** o **incontro**. Prima di scrivere mostra tutto: ogni voce si corregge (testo, posto, giorno, ora) o
+  si toglie con la spunta; una voce in rosso ha bisogno di te (es. un appuntamento senza l'ora); le schede mostrano
+  solo quello che cambia. In alto, se c'è, quello che l'AI non ha capito. **Scrivi in agenda** mette tutto al suo
+  posto; l'avviso dice quante cose e **Vai** porta alla prima. Le regole sono quelle delle pagine: un'ora già
+  scritta si allunga con « · », la quarta priorità di un giorno va nelle cose da fare (e l'avviso lo dice), in una
+  scheda di rubrica il nome di chi c'è già non cambia e le note si aggiungono, un progetto con lo stesso nome si
+  aggiorna invece di rifarlo.
+  - **La chiave**: per parlare con l'AI serve una chiave API di Anthropic, che si fa una volta sola su
+    **platform.claude.com** → API Keys (serve un account Anthropic con un po' di credito; conviene una chiave
+    solo per l'agenda, con un limite di spesa). La prima volta l'agenda la chiede; resta **solo su quel
+    dispositivo** (fuori dal backup e da Drive), quindi va messa su ognuno: tablet, telefono, PC. **Cambia**,
+    sotto la casella, la sostituisce o la toglie.
+  - **Cosa esce dall'agenda**: solo quello che hai detto, la data di oggi, i nomi (e l'azienda) delle persone in
+    rubrica e i nomi dei progetti, perché l'AI possa aggiornare le schede giuste invece di farne di nuove. Il resto
+    dell'agenda non parte. Costa una frazione di centesimo a messaggio.
+  - **La voce**: la trascrive il dispositivo stesso (su Android il riconoscimento di Google in Chrome, su iPhone
+    quello di Apple), non l'AI. Dove il bottone Parla non c'è (alcune app sulla schermata Home dell'iPhone) si
+    tocca la casella e si usa il **microfono della tastiera**: il risultato è lo stesso. Serve la rete.
 - **Aspetto**: con la skill **Stile Ravenna** l'agenda prende colori e caratteri dello stile Ravenna (verde, arancio,
   lime e ardesia; Eina per titoli e scrittura, Montserrat per le etichette), copertina compresa. Dal menu ☰ →
   Aspetto → **Carta ↔ Ravenna** si passa dall'uno all'altro al volo. Cambiano solo colori e caratteri: righe,
@@ -248,10 +274,12 @@ js/core/                                  il nucleo
    calendario.js   date in italiano, settimane ISO, feste nazionali (anche il 4 ottobre dal 2026)
    pagine-nucleo.js copertina, retrocopertina, pagina di note
 js/skills/                                le skill (una per file) + indice.js + _modello.js
+js/vendor/                                l'SDK di Anthropic per il messaggio vocale, già impacchettato (vedi il suo LEGGIMI)
 strumenti/                                server di prova, controlli, generatore delle icone
 ```
 
-Nessuna libreria e nessuna compilazione: i file si modificano e si ricarica la pagina.
+Nessuna compilazione: i file si modificano e si ricarica la pagina. L'unica libreria è l'SDK ufficiale di
+Anthropic in `js/vendor/`, già pronto, che il messaggio vocale carica solo quando serve.
 
 ## Le skill
 
@@ -275,6 +303,7 @@ compare un avviso col suo nome e il resto dell'agenda continua a funzionare.
 | `progetti` | una scheda per #progetto in una finestra: obiettivo, scadenza nella fascia del giorno, stato, persone, cose da fare, pagine che lo nominano |
 | `revisione` | la pagina accanto alla domenica: cosa è rimasto aperto e cosa arriva la settimana dopo, con le note; promemoria il venerdì |
 | `annotazione` | bottone «+»: una frase come «domani alle 10 dentista» va da sola nel giorno e nel posto giusti |
+| `messaggio-vocale` | bottone col microfono: un messaggio detto a voce, letto da un'AI, diviso nei posti e nelle schede giusti; mostra e poi scrive |
 | `tema-ravenna` | colori e caratteri dello stile Ravenna; dal menu si torna alla carta |
 | `backup` | esporta/importa tutta l'agenda; promemoria ogni 14 giorni |
 | `sincronizzazione` | la stessa agenda su tablet e PC attraverso un file cifrato con la tua frase nel tuo Google Drive |
@@ -295,9 +324,13 @@ in `js/app.js` e `sw.js` sia la stessa. Quando si pubblica una versione nuova si
 
 ### Regole per non perdere dati
 
-- Una pagina che vuole ricevere le annotazioni veloci dichiara i suoi posti con `agenda.destinazione(…)`; chi
-  scrive da fuori in un campo che una pagina mostra usa `agenda.dati.scriviCampo`, che aggiorna anche le pagine
-  già pronte.
+- Una pagina che vuole ricevere le annotazioni veloci e il messaggio vocale dichiara i suoi posti con
+  `agenda.destinazione(…)`, con una `descrizione` che dice all'AI cosa ci va; chi scrive da fuori in un campo che
+  una pagina mostra usa `agenda.dati.scriviCampo`, che aggiorna anche le pagine già pronte.
+- Una skill con schede proprie (rubrica, progetti, incontri) le fa compilare al messaggio vocale con
+  `agenda.scheda(…)`: dichiara i campi, le schede già scritte, `prepara` (quello che scriverà davvero, per
+  l'anteprima) e `scrivi`. Scrive sempre la skill padrona, con le sue regole: il messaggio vocale non tocca i
+  suoi record.
 - Chi vuole comparire nella revisione della settimana dà le sue voci con `agenda.elenco('aperte', …)` o
   `agenda.elenco('in-arrivo', …)`: la revisione le chiede per nome e non legge i dati delle altre skill.
 - Una skill che salva dati suoi li descrive con `agenda.cercabile(prefisso, …)`: su che pagina stanno e come si
@@ -326,7 +359,7 @@ in `js/app.js` e `sw.js` sia la stessa. Quando si pubblica una versione nuova si
   `pagina:eliminata` (id); il libro si ridisegna da solo. Per cancellare si usa `agenda.dati.elimina`, così la
   cancellazione si ricorda e non torna indietro da un altro dispositivo.
 - Le impostazioni che cominciano con `locale.` restano su quel dispositivo e fuori dal backup (es. il collegamento
-  a Drive e la sua chiave); le altre viaggiano con i dati.
+  a Drive e la sua chiave, la chiave API del messaggio vocale); le altre viaggiano con i dati.
 
 ## Idee per le prossime skill
 
@@ -342,5 +375,5 @@ Da impostare insieme, una alla volta:
 - zoom con due dita per scrivere fine; inserire una foto in una pagina
 - pagina di fine anno con gli obiettivi per area e quanto sono avanzati, calcolato (somma, media, settimane fatte)
   dai numeri scritti a fine settimana; più i numeri contati dall'agenda (proposta del 12/12/2026, rimandata)
-- **in fondo, dopo le altre (richiesta del 12/12/2026)**: dettare un messaggio a voce e lasciare che un'AI lo legga e
-  metta l'appuntamento o la nota nel giorno e nel posto giusti (via Telegram o un altro canale vocale)
+- messaggio vocale anche da fuori dell'agenda (es. un bot Telegram che lo mette in coda per il prossimo avvio);
+  la versione dentro l'agenda c'è dalla 0.12.0

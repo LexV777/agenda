@@ -238,6 +238,27 @@ export default {
       },
     });
 
+    // un posto per l'annotazione veloce e il messaggio vocale: la prima delle tre righe libere di quel giorno.
+    // Se sono già scritte tutte e tre, la riga va nel primo altro posto senza ora (di solito «da fare») e lo dice.
+    agenda.destinazione({
+      id: 'priorita',
+      etichetta: 'Priorità',
+      descrizione: 'una delle tre priorità di quel giorno: solo per una cosa detta «priorità» o «la più importante»',
+      ordine: 25,
+      async scrivi({ iso, ora, testo }) {
+        const riga = ora ? `${ora} ${testo}` : testo;
+        const n = libere(await leggi(iso))[0];
+        if (n) {
+          await agenda.dati.scriviCampo(idDi(iso), `voce-${n}`, riga);
+          return { pagina: `giorno:${iso}`, record: idDi(iso), campo: `voce-${n}` };
+        }
+        const altro = agenda.destinazioni().find(d => d.id !== 'priorita' && !d.conOra);
+        if (!altro) throw new Error('le tre priorità di quel giorno sono già scritte');
+        const r = await altro.scrivi({ iso, ora, testo });
+        return { ...r, nota: `le tre priorità erano già scritte: è in «${altro.etichetta.toLowerCase()}»` };
+      },
+    });
+
     // per la revisione della settimana: le priorità aperte della settimana e dei suoi giorni
     const giornoBreve = iso => {
       const d = cal.daISO(iso);
