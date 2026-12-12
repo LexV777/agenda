@@ -1,0 +1,165 @@
+/* Stile Ravenna — un altro aspetto per l'agenda. Vale solo con <html data-tema="ravenna">,
+   che mette la skill «Stile Ravenna»; senza, resta l'agenda di carta di agenda.css.
+   Cambia colori e caratteri, mai le misure: le righe restano dove sono e l'inchiostro a mano anche.
+
+   Colori: verde #51AD32, arancio #F08700, lime #AEC90B, ardesia #38505C, testo #575756, grigio verde #7A8A80.
+   Caratteri: Eina03 per titoli e scrittura, Montserrat per etichette e interfaccia.
+   Montserrat è libero (licenza OFL). Eina03 è commerciale: prima di pubblicare l'agenda su internet
+   va verificata la licenza, oppure tolto (al suo posto resta Georgia). */
+
+@font-face { font-family: "Montserrat"; src: url("caratteri/Montserrat.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root[data-tema="ravenna"] {
+  --carta: #ffffff;
+  --carta-retro: #f2f5ee;
+  --riga-colore: #dbe3d3;
+  --inchiostro-testo: #38505c;
+  --stampa: #38505c;
+  --stampa-chiaro: #7a8a80;
+  --filetto: #cfd8c6;
+  --rosso: #f08700;
+  --pelle: #38505c;
+  --oro: #aec90b;
+  --verde: #51ad32;
+  --verde-scuro: #3d8a24;
+  --ardesia-scura: #2b3d46;
+  --evidenzia: rgba(174, 201, 11, .38); /* parole trovate dalla ricerca e punto che lampeggia */
+  --serif: "Eina03", "Montserrat", system-ui, sans-serif; /* senza Eina03 (copia pubblicata) ripiega su Montserrat */
+  --sans: "Montserrat", system-ui, Roboto, "Segoe UI", Arial, sans-serif;
+}
+
+/* ---------- intorno al libro ---------- */
+
+[data-tema="ravenna"], [data-tema="ravenna"] body { background: var(--ardesia-scura); }
+[data-tema="ravenna"] body { color: #575756; }
+[data-tema="ravenna"] .barra { background: var(--ardesia-scura); color: #fff; }
+[data-tema="ravenna"] .barra .titolo { font-weight: 600; }
+[data-tema="ravenna"] .barra button.attivo { background: rgba(81, 173, 50, .3); color: #fff; box-shadow: inset 0 0 0 1px rgba(81, 173, 50, .8); }
+[data-tema="ravenna"] .punto-colore { box-shadow: 0 0 0 1.5px var(--ardesia-scura), 0 0 0 2.5px rgba(255, 255, 255, .45); }
+[data-tema="ravenna"] .stato-salvataggio { background: var(--verde); }
+[data-tema="ravenna"] .stato-salvataggio[data-stato="modificato"] { background: #f08700; }
+[data-tema="ravenna"] .stato-salvataggio[data-stato="errore"] { background: #e52329; }
+[data-tema="ravenna"] .tavolo { background: radial-gradient(ellipse at 50% 35%, #50697a 0%, #3a525e 55%, #2b3d46 100%); }
+
+/* bordi dei fogli e angoli: grigio verde invece del beige */
+[data-tema="ravenna"] .lato-dx { box-shadow: 1px 0 0 #eef1eb, 2px 1px 0 #dde3d7, 3px 1px 0 #eef1eb, 4px 2px 0 #cfd7c7, 6px 5px 16px rgba(0, 0, 0, .35); }
+[data-tema="ravenna"] .lato-sx { box-shadow: -1px 0 0 #eef1eb, -2px 1px 0 #dde3d7, -3px 1px 0 #eef1eb, -4px 2px 0 #cfd7c7, -6px 5px 16px rgba(0, 0, 0, .35); }
+[data-tema="ravenna"] .lato-unica { box-shadow: 1px 1px 0 #e6ebe1, 2px 2px 0 #d6ddce, 3px 3px 0 #e6ebe1, 5px 8px 18px rgba(0, 0, 0, .38); }
+[data-tema="ravenna"] .lato-sx::after { background: linear-gradient(to left, rgba(30, 55, 45, .13), rgba(30, 55, 45, .03) 45%, transparent); }
+[data-tema="ravenna"] .lato-dx::after { background: linear-gradient(to right, rgba(30, 55, 45, .13), rgba(30, 55, 45, .03) 45%, transparent); }
+[data-tema="ravenna"] .angolo-avanti { background: linear-gradient(135deg, transparent 60%, rgba(0, 0, 0, .06) 63%, #eef2ea 67%, #d6dece 100%); }
+[data-tema="ravenna"] .angolo-indietro { background: linear-gradient(225deg, transparent 60%, rgba(0, 0, 0, .06) 63%, #eef2ea 67%, #d6dece 100%); }
+
+/* ---------- dentro le pagine ---------- */
+
+/* etichette: Montserrat ExtraBold verde, maiuscolo, come le righe sopra i titoli */
+[data-tema="ravenna"] .contenuto h3,
+[data-tema="ravenna"] .casella-note .etichetta-giorno,
+[data-tema="ravenna"] .etichetta-campo,
+[data-tema="ravenna"] .testata-giorno .mese-anno,
+[data-tema="ravenna"] .num-settimana,
+[data-tema="ravenna"] .sottotitolo-note,
+[data-tema="ravenna"] .testata-anno .semestre {
+  font-family: var(--sans); font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--verde);
+}
+[data-tema="ravenna"] .testata-giorno .mese-anno { font-size: 1.35cqh; margin-top: .4cqh; }
+
+/* titoli: Eina in ardesia */
+[data-tema="ravenna"] .testata-giorno .nome-giorno,
+[data-tema="ravenna"] .testata-settimana .mese,
+[data-tema="ravenna"] .titolo-note { font-weight: 600; }
+[data-tema="ravenna"] .testata-giorno .info { font-family: var(--sans); }
+[data-tema="ravenna"] .testata-giorno .festa { font-family: var(--serif); }
+
+/* quello che si scrive a tastiera: Eina */
+[data-tema="ravenna"] .riga-testo,
+[data-tema="ravenna"] .righe { font-family: var(--serif); }
+[data-tema="ravenna"] .riga-testo:focus,
+[data-tema="ravenna"] .righe:focus,
+[data-tema="ravenna"] .data-entro:focus { background-color: rgba(174, 201, 11, .13); }
+
+/* caselle: spuntate diventano verdi */
+[data-tema="ravenna"] .spunta { border-color: #9aa89e; }
+[data-tema="ravenna"] .spunta:checked { border-color: var(--verde); background: var(--verde); }
+[data-tema="ravenna"] .spunta:checked::after { color: #fff; }
+
+[data-tema="ravenna"] .num-priorita { color: var(--verde); }
+[data-tema="ravenna"] .segno-oggi { font-weight: 800; }
+[data-tema="ravenna"] .azione-fascia,
+[data-tema="ravenna"] .azione-riquadro { border-color: var(--verde); color: var(--verde-scuro); }
+[data-tema="ravenna"] .gruppo-revisione { color: var(--stampa); font-weight: 600; }
+[data-tema="ravenna"] .annota-veloce { background: var(--verde); color: #fff; font-weight: 400; }
+[data-tema="ravenna"] .posto-annotazione[aria-pressed="true"] { border-color: var(--verde); background: var(--verde); }
+[data-tema="ravenna"] .campo-annotazione:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: var(--verde); }
+[data-tema="ravenna"] .segno-revisione { color: var(--verde); }
+[data-tema="ravenna"] .riga-revisione.in-ritardo .segno-revisione { color: var(--rosso); }
+
+/* ---------- copertina: ardesia con i cerchi verde, lime e arancio ---------- */
+
+[data-tema="ravenna"] .tipo-copertina,
+[data-tema="ravenna"] .tipo-retrocopertina { color: #fff; background: var(--pelle); }
+[data-tema="ravenna"] .tipo-copertina > .contenuto::before,
+[data-tema="ravenna"] .tipo-retrocopertina > .contenuto::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 80% 88%, rgba(240, 135, 0, .95) 0 10cqh, transparent calc(10cqh + 1px)),
+    radial-gradient(circle at 58% 100%, rgba(174, 201, 11, .9) 0 18cqh, transparent calc(18cqh + 1px)),
+    radial-gradient(circle at 14% 106%, rgba(81, 173, 50, .95) 0 30cqh, transparent calc(30cqh + 1px));
+}
+[data-tema="ravenna"] .tipo-retrocopertina > .contenuto::before {
+  background:
+    radial-gradient(circle at 20% 88%, rgba(240, 135, 0, .95) 0 10cqh, transparent calc(10cqh + 1px)),
+    radial-gradient(circle at 42% 100%, rgba(174, 201, 11, .9) 0 18cqh, transparent calc(18cqh + 1px)),
+    radial-gradient(circle at 86% 106%, rgba(81, 173, 50, .95) 0 30cqh, transparent calc(30cqh + 1px));
+}
+[data-tema="ravenna"] .tipo-copertina > .contenuto,
+[data-tema="ravenna"] .tipo-retrocopertina > .contenuto { isolation: isolate; } /* i cerchi stanno dietro alle scritte, sopra il fondo */
+[data-tema="ravenna"] .tipo-copertina > .contenuto { justify-content: flex-start; padding-top: 22cqh; }
+[data-tema="ravenna"] .cornice { border-color: rgba(255, 255, 255, .22); }
+[data-tema="ravenna"] .elastico { background: linear-gradient(to right, #1f2d34, #34474f 45%, #1f2d34); }
+[data-tema="ravenna"] .cop-titolo { font: 800 3.4cqh var(--sans); letter-spacing: .45em; color: var(--oro); }
+[data-tema="ravenna"] .cop-anno { font-weight: 700; color: #fff; text-shadow: none; }
+[data-tema="ravenna"] .cop-nome { font-style: normal; font-weight: 600; }
+[data-tema="ravenna"] .cop-apri { border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .08); color: #fff; font: 700 1.8cqh var(--sans); letter-spacing: .2em; text-transform: uppercase; }
+
+/* ---------- menu, finestre, avvisi ---------- */
+
+[data-tema="ravenna"] .cassetto { background: #f7f9f5; }
+[data-tema="ravenna"] .cassetto h2 { font-weight: 800; color: var(--verde); }
+[data-tema="ravenna"] .cassetto .voce:active,
+[data-tema="ravenna"] .cassetto .voce:hover,
+[data-tema="ravenna"] .riga-anno button { background: #e6ede0; }
+[data-tema="ravenna"] dialog.finestra { background: #fff; }
+[data-tema="ravenna"] .bottone.primario { border-color: var(--verde); background: var(--verde); color: #fff; font-weight: 600; }
+[data-tema="ravenna"] .interruttore { background: #cdd6c5; }
+[data-tema="ravenna"] .interruttore:checked { background: var(--verde); }
+[data-tema="ravenna"] .riga-skill,
+[data-tema="ravenna"] .voce-incontro { border-bottom-color: #e3e9dc; }
+[data-tema="ravenna"] .descr-skill { color: #575756; }
+[data-tema="ravenna"] .voce-incontro:active,
+[data-tema="ravenna"] .voce-incontro:hover { background: #eef3e8; }
+[data-tema="ravenna"] .popover { background: var(--ardesia-scura); color: #fff; }
+[data-tema="ravenna"] .campione.scelto { box-shadow: 0 0 0 2px var(--ardesia-scura), 0 0 0 4px #fff; }
+[data-tema="ravenna"] .spessore.scelto { background: rgba(81, 173, 50, .4); }
+[data-tema="ravenna"] .avviso { background: var(--ardesia-scura); color: #fff; }
+[data-tema="ravenna"] .campo-ricerca:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: var(--verde); }
+[data-tema="ravenna"] .tipo-collegamento[aria-pressed="true"] { border-color: var(--verde); background: var(--verde); }
+[data-tema="ravenna"] .nome-collegamento, [data-tema="ravenna"] .indietro-collegamenti { color: var(--ardesia-scura); }
+[data-tema="ravenna"] .suggerimenti-collegamenti button.scelto { background: rgba(81, 173, 50, .14); }
+[data-tema="ravenna"] .lettera-rubrica, [data-tema="ravenna"] .etichetta-rubrica, [data-tema="ravenna"] .testa-nominati, [data-tema="ravenna"] .testa-cronologia { color: var(--verde); font-weight: 800; }
+[data-tema="ravenna"] .nome-rubrica { color: var(--ardesia-scura); }
+[data-tema="ravenna"] .testo-rubrica:focus, [data-tema="ravenna"] .note-rubrica:focus, [data-tema="ravenna"] .compleanno-rubrica select:focus, [data-tema="ravenna"] .compleanno-rubrica input:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: var(--verde); }
+[data-tema="ravenna"] .azione-rubrica { color: var(--verde-scuro); }
+[data-tema="ravenna"] .aggiungi-rubrica { border-color: var(--verde); color: var(--verde-scuro); }
+[data-tema="ravenna"] .spunta-progetto { accent-color: var(--verde); }
+[data-tema="ravenna"] .persona-progetto { border-color: var(--verde); color: var(--verde-scuro); }
+[data-tema="ravenna"] .cancelletto { color: var(--verde); }
+
+/* sincronizzazione */
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="allineato"]::after { background: var(--verde); }
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="serve-permesso"]::after,
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="da-allineare"]::after,
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="in-corso"]::after { background: #f08700; }
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="errore"]::after,
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="frase"]::after { background: #e52329; }
+[data-tema="ravenna"] .sincro .campo-sincro:focus { outline: 2px solid var(--verde); outline-offset: 1px; }
