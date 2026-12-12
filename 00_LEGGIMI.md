@@ -8,8 +8,8 @@ la stessa agenda su tablet e PC la allinea con una copia cifrata nel proprio Goo
 È un software generico e autonomo: non contiene dati, nomi o collegamenti a nessun altro sistema.
 Arriva vuoto e lo riempie chi lo usa.
 
-Versione **0.10.1** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
-revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive.
+Versione **0.11.0** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
+revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive, adattamento al telefono.
 
 ## Provarla
 
@@ -39,6 +39,15 @@ l'icona, lo schermo intero e l'agenda funziona anche senza rete. Online c'è sol
 i tuoi appunti restano nella memoria del dispositivo e, se la colleghi, nel file cifrato del tuo Drive.
 **I dati sono legati all'indirizzo**: quelli scritti nelle prove da `http://192.168.…` o `localhost` non passano
 da soli all'indirizzo nuovo. Per portarli: Esporta backup lì, Importa backup qui (oppure la sincronizzazione).
+
+**Sul telefono (anche iPhone).** Su iPhone si apre l'indirizzo in **Safari** → Condividi → **Aggiungi alla schermata
+Home**. Meglio dall'icona che da Safari: Safari cancella i dati dei siti non aperti per 7 giorni, le app sulla
+schermata Home no. Poi nuvola → Collega, con lo stesso account e la stessa frase. Quando lo schermo è stretto
+(i bottoni non stanno in una riga) la barra va su **due righe**: sopra menu, Oggi, titolo e l'ultimo gruppo
+(annulla, ripeti, nuvola); sotto gli altri. In verticale, sotto i 600 px di larghezza, la pagina si allunga fino a
+1,85 volte la larghezza invece di 1,41 (A5): righe e caratteri crescono di circa un terzo. Effetto collaterale:
+la scrittura a mano, salvata in proporzione alla pagina, sul telefono appare più alta e stretta (sul tablet
+resta com'era). Il tablet non cambia: barra a una riga e pagina A5.
 
 **Pubblicare una versione nuova**, dopo le modifiche in questa cartella (alza prima `VERSIONE` in `js/app.js`
 e `sw.js`, così i dispositivi prendono la versione nuova):

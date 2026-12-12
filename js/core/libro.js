@@ -11,6 +11,10 @@ import * as store from './store.js';
 import * as cal from './calendario.js';
 
 const RAPPORTO = 1.414; // altezza / larghezza della pagina (come un A5)
+// Sul telefono in verticale la pagina, larga quanto lo schermo, può allungarsi fino a questo rapporto: le misure
+// dentro la pagina sono in cqh, quindi righe e caratteri crescono e si leggono. Il tablet resta un A5.
+const RAPPORTO_TELEFONO = 1.85;
+const LARGHEZZA_TELEFONO = 600;
 const MAX_ELEMENTI = 18;
 const DURATA_GIRO = 560;
 
@@ -51,10 +55,14 @@ export function creaLibro(agenda, tavolo) {
     const margine = Math.max(10, Math.min(W, H) * 0.025);
     const doppia = W > H * 1.05;
     let w = (W - 2 * margine) / (doppia ? 2 : 1);
-    let h = w * RAPPORTO;
-    if (h > H - 2 * margine) {
-      h = H - 2 * margine;
+    const alta = H - 2 * margine;
+    let h;
+    if (w * RAPPORTO > alta) {
+      h = alta;
       w = h / RAPPORTO;
+    } else {
+      const massimo = !doppia && W < LARGHEZZA_TELEFONO ? RAPPORTO_TELEFONO : RAPPORTO;
+      h = Math.min(w * massimo, alta);
     }
     pw = Math.floor(w);
     radice.style.setProperty('--pw', `${pw}px`);

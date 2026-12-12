@@ -45,8 +45,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .barra svg, .cassetto svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .bottone-testo { font-weight: 600; letter-spacing: .02em; }
 .barra .titolo { flex: 1 1 auto; min-width: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 17px var(--serif); text-align: center; }
-.strumenti { flex: none; display: flex; align-items: center; gap: 2px; }
-.separatore { width: 1px; height: 26px; margin: 0 6px; background: rgba(255, 255, 255, .16); }
+.strumenti, .gruppo-strumenti { flex: none; display: flex; align-items: center; gap: 2px; }
+.gruppo-strumenti + .gruppo-strumenti::before { content: ""; width: 1px; height: 26px; margin: 0 6px; background: rgba(255, 255, 255, .16); }
+/* telefono: l'ultimo gruppo resta accanto al titolo, gli altri scendono in una seconda riga (la decide ui.js) */
+.barra.due-righe {
+  flex-wrap: wrap; justify-content: center; row-gap: 0; height: auto;
+  padding-top: calc(env(safe-area-inset-top) + 5px); padding-bottom: 5px;
+}
+.barra.due-righe::after { content: ""; order: 1; flex-basis: 100%; height: 4px; }
+.barra.due-righe .titolo { flex: 1 1 0; font-size: 15px; }
+.barra.due-righe .strumenti { display: contents; }
+.barra.due-righe .gruppo-strumenti { order: 2; gap: 0; }
+.barra.due-righe .gruppo-strumenti:last-child { order: 0; }
+.barra.due-righe .gruppo-strumenti button { min-width: 40px; padding: 0 8px; }
+.barra.due-righe .gruppo-strumenti + .gruppo-strumenti::before { margin: 0 4px; }
 .punto-colore { position: absolute; right: 5px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1.5px #151c18, 0 0 0 2.5px rgba(255, 255, 255, .45); }
 .stato-salvataggio { flex: none; width: 9px; height: 9px; margin: 0 6px 0 8px; border-radius: 50%; background: #5f8a6a; transition: background .3s; }
 .stato-salvataggio[data-stato="modificato"] { background: #d6be86; }

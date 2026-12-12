@@ -169,19 +169,25 @@ export function creaUI(agenda, radice) {
     }
     document.body.append(velo, pop);
     const r = bottone.getBoundingClientRect();
+    pop.style.top = `${r.bottom + 6}px`; // sotto il bottone: sul telefono può stare nella seconda riga della barra
     const larghezza = pop.offsetWidth;
     pop.style.left = `${Math.max(8, Math.min(innerWidth - larghezza - 8, r.left + r.width / 2 - larghezza / 2))}px`;
     popover = { pop, velo };
   }
 
+  // I bottoni si raccolgono in gruppi (azioni, modi, azioni…), separati da un filetto.
   function costruisciStrumenti() {
     strumenti.replaceChildren();
     const lista = [...registro.strumenti].sort((a, b) => a.ordine - b.ordine);
     const selezionabili = lista.filter(s => s.tipo === 'selezionabile');
     let tipoPrecedente = null;
+    let gruppo = null;
     for (const s of lista) {
       if (s.tipo === 'selezionabile' && selezionabili.length < 2) continue; // un solo modo: niente da scegliere
-      if (tipoPrecedente && tipoPrecedente !== s.tipo) strumenti.append(h('span', 'separatore'));
+      if (!gruppo || tipoPrecedente !== s.tipo) {
+        gruppo = h('div', 'gruppo-strumenti');
+        strumenti.append(gruppo);
+      }
       tipoPrecedente = s.tipo;
       const b = bottoneIcona(s.icona, s.titolo);
       b.dataset.id = s.id;
@@ -198,10 +204,34 @@ export function creaUI(agenda, radice) {
         if (agenda.strumentoAttivo === s.id && s.opzioni) apriOpzioni(s, b);
         else agenda.scegliStrumento(s.id);
       };
-      strumenti.append(b);
+      gruppo.append(b);
     }
     aggiornaStrumenti();
+    adattaBarra();
   }
+
+  // Sul telefono i bottoni non stanno in una riga: l'ultimo gruppo resta accanto al titolo, gli altri scendono
+  // in una seconda riga (più compatta). Si misura sempre la barra a una riga sola, così la scelta non oscilla:
+  // togliere e rimettere la classe avviene prima che la pagina si ridisegni.
+  const TITOLO_MINIMO = 48;
+  function adattaBarra() {
+    barra.classList.remove('due-righe');
+    const larghezza = el => {
+      const st = getComputedStyle(el);
+      return el.offsetWidth + parseFloat(st.marginLeft) + parseFloat(st.marginRight);
+    };
+    const st = getComputedStyle(barra);
+    const spazio = barra.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+    const gruppi = [...strumenti.children];
+    const serve =
+      [bMenu, bOggi, puntoSalvataggio, ...gruppi].reduce((t, el) => t + larghezza(el), 0) +
+      2 * Math.max(0, gruppi.length - 1) + // spazio fra i gruppi
+      4 * 4 + // spazio fra gli elementi della barra
+      TITOLO_MINIMO;
+    barra.classList.toggle('due-righe', serve > spazio + 0.5);
+  }
+  new ResizeObserver(adattaBarra).observe(barra);
+  document.fonts?.ready.then(adattaBarra);
 
   function aggiornaStrumenti() {
     for (const b of strumenti.querySelectorAll('button')) {

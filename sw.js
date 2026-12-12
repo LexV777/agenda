@@ -5,7 +5,7 @@
 // Ogni file dell'app deve stare in NUCLEO, altrimenti al primo avvio offline mancherebbe.
 // `py strumenti/controlla.py` verifica che l'elenco sia completo e che la versione coincida con app.js.
 
-const VERSIONE = '0.10.1';
+const VERSIONE = '0.11.0';
 const CACHE = `agenda-${VERSIONE}`;
 const NUCLEO = [
   './',
