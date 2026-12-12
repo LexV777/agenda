@@ -130,7 +130,7 @@ export default {
   id: 'sincronizzazione',
   nome: 'Sincronizzazione',
   descrizione: "La stessa agenda su tablet e PC: una copia cifrata con la tua frase segreta nel tuo Google Drive, che si allinea da sola.",
-  versione: '1.2.0',
+  versione: '1.3.0',
 
   installa(agenda) {
     const { h, cal } = agenda;
@@ -785,6 +785,10 @@ export default {
 
     agenda.strumento({ id: 'sincronizzazione', titolo: DESCRIZIONE.spento, icona: ICONA, tipo: 'azione', ordine: 30, azione: tocca });
     agenda.voceMenu({ id: 'sincronizzazione', gruppo: 'Backup', etichetta: 'Sincronizzazione con Drive…', ordine: 5, azione: apriFinestra });
+    // la chiave di Drive per chi cifra altro con la stessa frase (il backup): si può usare, non leggere (non estraibile)
+    agenda.elenco('chiave-cifratura', {
+      voci: () => (pronta() ? [{ chiave, sale: daBase64(conf.sale), iterazioni: conf.iterazioni }] : []),
+    });
 
     function cambiatoQui() {
       if (inUnione || !pronta()) return;

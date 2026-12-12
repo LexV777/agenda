@@ -8,9 +8,9 @@ la stessa agenda su tablet e PC la allinea con una copia cifrata nel proprio Goo
 È un software generico e autonomo: non contiene dati, nomi o collegamenti a nessun altro sistema.
 Arriva vuoto e lo riempie chi lo usa.
 
-Versione **0.12.0** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
+Versione **0.12.1** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
 revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive, adattamento al telefono,
-messaggio vocale letto da un'AI.
+messaggio vocale letto da un'AI, backup cifrati.
 
 ## Provarla
 
@@ -180,6 +180,13 @@ i dati di Chrome, si perdono. Per questo c'è la skill **Backup** (menu ☰): es
 in Download e lo reimporta; ogni 14 giorni l'agenda lo ricorda. Prima di un ripristino scarica
 da sola una copia di quello che c'è.
 
+Il file del backup è **cifrato** come quello su Drive (AES-GCM 256, chiave dalla frase segreta): chi lo trova in
+Download, in una mail o in una cartella condivisa non lo legge. Con la sincronizzazione collegata usa la frase di Drive
+e non chiede niente; senza, la frase si sceglie al momento (almeno 12 caratteri, due volte). Per riaprirlo, su un
+dispositivo collegato a Drive con la stessa frase non serve scriverla; altrimenti si scrive quella con cui è stato
+fatto. **Senza la frase un backup non si apre e nessuno lo può recuperare.** I backup vecchi, in chiaro (fino alla
+0.12.0), si riaprono ancora: conviene farne uno nuovo e cancellare quelli vecchi da Download.
+
 ## Sincronizzazione con Google Drive
 
 La skill **Sincronizzazione** tiene una copia di tutta l'agenda (pagine, inchiostro, schede, impostazioni) in un
@@ -305,7 +312,7 @@ compare un avviso col suo nome e il resto dell'agenda continua a funzionare.
 | `annotazione` | bottone «+»: una frase come «domani alle 10 dentista» va da sola nel giorno e nel posto giusti |
 | `messaggio-vocale` | bottone col microfono: un messaggio detto a voce, letto da un'AI, diviso nei posti e nelle schede giusti; mostra e poi scrive |
 | `tema-ravenna` | colori e caratteri dello stile Ravenna; dal menu si torna alla carta |
-| `backup` | esporta/importa tutta l'agenda; promemoria ogni 14 giorni |
+| `backup` | esporta/importa tutta l'agenda in un file cifrato con la frase segreta; promemoria ogni 14 giorni |
 | `sincronizzazione` | la stessa agenda su tablet e PC attraverso un file cifrato con la tua frase nel tuo Google Drive |
 
 ### Aggiungere una skill
@@ -356,7 +363,10 @@ in `js/app.js` e `sw.js` sia la stessa. Quando si pubblica una versione nuova si
   spegnere la skill le nasconde, non le cancella.
 - **Le pagine possono arrivare da un altro dispositivo** mentre l'agenda è aperta. Una skill che all'avvio si fa un
   elenco in memoria (come rubrica, progetti, incontri) ascolta anche `pagina:arrivata` (id, record) e
-  `pagina:eliminata` (id); il libro si ridisegna da solo. Per cancellare si usa `agenda.dati.elimina`, così la
+  `pagina:eliminata` (id); il libro si ridisegna da solo.
+- La sincronizzazione presta la sua chiave a chi cifra con la stessa frase (oggi il backup) con
+  `agenda.leggiElenco('chiave-cifratura')` → `[{ chiave, sale, iterazioni }]`: la chiave si usa ma non si legge
+  (non estraibile). Le funzioni di cifratura sono quelle esportate da `js/skills/sincronizzazione.js`. Per cancellare si usa `agenda.dati.elimina`, così la
   cancellazione si ricorda e non torna indietro da un altro dispositivo.
 - Le impostazioni che cominciano con `locale.` restano su quel dispositivo e fuori dal backup (es. il collegamento
   a Drive e la sua chiave, la chiave API del messaggio vocale); le altre viaggiano con i dati.

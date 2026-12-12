@@ -16,7 +16,7 @@ import * as testi from './core/testi.js';
 import { registraPagineNucleo } from './core/pagine-nucleo.js';
 import ELENCO_SKILL from './skills/indice.js';
 
-export const VERSIONE = '0.12.0';
+export const VERSIONE = '0.12.1';
 
 let ridisegnaQuandoLibero = () => {};
 
