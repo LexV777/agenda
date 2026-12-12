@@ -31,17 +31,29 @@ e apri dal Chrome del tablet l'indirizzo che stampa (tipo `http://192.168.1.20:8
 di permettere Python nella rete privata. **Così si prova soltanto**: da un indirizzo `http://` non si installa
 e non funziona senza rete, e i dati scritti restano legati a quell'indirizzo.
 
-## Installarla sul tablet (da decidere)
+## Installarla sul tablet
 
-Per installarla come app (icona, schermo intero, funziona offline) va pubblicata su un indirizzo `https://`.
-La strada più semplice è GitHub Pages (gratuito, serve un account GitHub): si carica questa cartella,
-si apre l'indirizzo dal Chrome del tablet e si sceglie **Installa app**. Il codice diventa pubblico,
-i tuoi appunti no: restano nella memoria del tablet e, se la colleghi, nel file cifrato del tuo Drive.
-Anche la sincronizzazione, sul tablet, chiede l'indirizzo `https://`.
+È pubblicata con GitHub Pages: **https://lexv777.github.io/agenda/** (repository pubblico `LexV777/agenda`).
+Dal Chrome del tablet apri l'indirizzo e scegli ⋮ → **Installa app** (o «Aggiungi a schermata Home»): avrai
+l'icona, lo schermo intero e l'agenda funziona anche senza rete. Online c'è solo il codice, che è generico;
+i tuoi appunti restano nella memoria del dispositivo e, se la colleghi, nel file cifrato del tuo Drive.
+**I dati sono legati all'indirizzo**: quelli scritti nelle prove da `http://192.168.…` o `localhost` non passano
+da soli all'indirizzo nuovo. Per portarli: Esporta backup lì, Importa backup qui (oppure la sincronizzazione).
 
-**Prima di pubblicare, i caratteri.** Montserrat è libero (licenza OFL). Eina03, in `css/caratteri/` per lo stile
-Ravenna, è un carattere commerciale: pubblicando la cartella diventerebbe scaricabile da chiunque. Va verificata
-la licenza oppure tolto (lo stile Ravenna ripiega su Montserrat). `strumenti/pubblica.py` lo lascia fuori da solo.
+**Pubblicare una versione nuova**, dopo le modifiche in questa cartella (alza prima `VERSIONE` in `js/app.js`
+e `sw.js`, così i dispositivi prendono la versione nuova):
+
+```powershell
+py strumenti\pubblica.py --invia
+```
+
+Lo script fa i controlli, prepara la copia in `Desktop\Agenda-pubblica` (il repository git: qui non c'è git),
+registra e manda su GitHub; Pages la mette online in un paio di minuti. Le pubblicazioni sono firmate con
+l'indirizzo anonimo di GitHub, non con un'email.
+
+**I caratteri.** Montserrat è libero (licenza OFL). Eina03, in `css/caratteri/` per lo stile Ravenna, è un carattere
+commerciale: `strumenti/pubblica.py` lo lascia fuori dalla copia pubblicata, dove lo stile Ravenna usa Montserrat.
+Se un giorno la licenza lo permette, basta toglierlo da `ESCLUSI` nello script.
 
 ## Come si usa
 
@@ -163,8 +175,8 @@ tuo account, in 10 minuti:
 5. **Accesso ai dati → Aggiungi o rimuovi ambiti**: spunta `…/auth/drive.file` («solo i file di Google Drive
    specifici che utilizzi con questa app») → **Aggiorna** → **Salva**.
 6. **Client → Crea client**: tipo **Applicazione web**, nome `Agenda`. In **Origini JavaScript autorizzate**
-   metti l'indirizzo da cui apri l'agenda: `http://localhost:8765` sul PC e, quando sarà pubblicata, il suo
-   `https://…` (solo l'indirizzo, senza «/» finale). Niente URI di reindirizzamento. **Crea** e copia l'**ID client**,
+   metti gli indirizzi da cui apri l'agenda: **`https://lexv777.github.io`** (quella pubblicata: solo questo, senza
+   `/agenda` né «/» finale) e, se la usi anche sul PC dalla cartella, `http://localhost:8765`. Niente URI di reindirizzamento. **Crea** e copia l'**ID client**,
    quello che finisce con `.apps.googleusercontent.com`. Il «client secret» non serve: non metterlo da nessuna parte.
 7. Nell'agenda tocca la **nuvola** in alto (o ☰ → **Sincronizzazione con Drive…**), incolla l'ID client →
    **Collega Google Drive** → scegli il tuo account. Google avvisa che l'app non è verificata (è la tua, in prova):
@@ -192,7 +204,7 @@ L'ID client non è un segreto (ogni sito che usa l'accesso con Google lo mostra)
 
 Limiti: da un indirizzo `http://192.168.…` (la prova dal tablet sulla Wi-Fi) non si può collegare, perché la
 cifratura del browser e Google chiedono `https://` o `localhost`. I dati di un'agenda sono legati all'indirizzo da
-cui la apri: sul PC usa sempre lo stesso.
+cui la apri: su tablet e PC usa `https://lexv777.github.io/agenda/`.
 
 ## Com'è fatta
 
