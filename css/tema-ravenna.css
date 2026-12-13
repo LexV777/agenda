@@ -158,9 +158,10 @@
 
 /* sincronizzazione */
 [data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="allineato"]::after { background: var(--verde); }
-[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="serve-permesso"]::after,
+/* arancio solo per «serve un tocco»; lime per le modifiche in partenza e l'allineamento in corso */
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="serve-permesso"]::after { background: #f08700; }
 [data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="da-allineare"]::after,
-[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="in-corso"]::after { background: #f08700; }
+[data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="in-corso"]::after { background: var(--oro); }
 [data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="errore"]::after,
 [data-tema="ravenna"] .barra button[data-id="sincronizzazione"][data-stato="frase"]::after { background: #e52329; }
 [data-tema="ravenna"] .sincro .campo-sincro:focus { outline: 2px solid var(--verde); outline-offset: 1px; }

@@ -8,7 +8,7 @@ la stessa agenda su tablet e PC la allinea con una copia cifrata nel proprio Goo
 È un software generico e autonomo: non contiene dati, nomi o collegamenti a nessun altro sistema.
 Arriva vuoto e lo riempie chi lo usa.
 
-Versione **0.12.1** — 12/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
+Versione **0.12.2** — 13/12/2026: infrastruttura di base, diario degli incontri, priorità, ricerca, persone e progetti, rubrica, progetti,
 revisione della settimana, annotazione veloce, sincronizzazione cifrata con Google Drive, adattamento al telefono,
 messaggio vocale letto da un'AI, backup cifrati.
 
@@ -246,13 +246,18 @@ oppure allineamento). Il permesso torna nell'indirizzo e l'agenda lo toglie subi
   la rete l'agenda guarda se sull'altro dispositivo è cambiato qualcosa.
 - Si unisce **pagina per pagina**: vince la modifica più recente, le pagine cancellate restano cancellate.
   La riga che stai scrivendo non viene mai toccata da quello che arriva. Tieni l'ora dei dispositivi automatica.
-- Il **puntino sulla nuvola**: verde allineata; chiaro (arancio nello stile Ravenna) modifiche in partenza;
-  arancio serve un tocco; grigio senza rete; rosso qualcosa non va (toccala: l'avviso dice cosa; sul PC basta
+- Il **puntino sulla nuvola**: verde allineata; chiaro (lime nello stile Ravenna) modifiche in partenza o
+  allineamento in corso; arancio serve un tocco; grigio senza rete; rosso qualcosa non va (toccala: l'avviso dice cosa; sul PC basta
   passarci sopra col mouse).
-- **Google dà il permesso per un'ora.** Dopo, la nuvola diventa arancio e all'apertura compare **Allinea**:
-  un tocco, la finestra di Google si apre e si richiude da sola (su iPhone l'agenda passa da Google e torna,
-  ricaricandosi). Senza quel tocco l'agenda funziona lo stesso
-  e si allinea al tocco dopo.
+- **Google dà il permesso per un'ora, e l'agenda lo rinnova da sola.** Aprendola (o tornandoci, in linea) dopo
+  l'ora, passa un attimo da Google e torna col permesso nuovo, senza domande, poi si allinea: serve che in quel
+  browser tu sia entrato in Google (la prima volta lo fai collegandola). Non parte con una finestra aperta (es. un
+  messaggio vocale da confermare): ci riprova al ritorno successivo. Se Google vuole qualcosa (accedere di nuovo,
+  scegliere fra più account), l'agenda torna a chiedere il tocco: la nuvola è arancio e compare **Allinea** (un
+  tocco, la finestra di Google si apre e si richiude; su iPhone l'agenda passa da Google e torna). Dopo un tentativo
+  non riuscito aspetta 6 ore prima di riprovare da sola; dopo tre di fila su quel dispositivo smette e resta il
+  tocco (ricollegando la sincronizzazione riprova). Senza permesso l'agenda funziona lo stesso: le modifiche
+  restano lì e partono al primo allineamento.
 - Le impostazioni viaggiano con i dati (aspetto, ore della pagina, inizio dell'agenda, skill spente), tranne quelle
   del singolo dispositivo: la pagina dove eri, il «solo lo stilo scrive», la data dell'ultimo backup.
 - Il **backup** resta: è la fotografia di un giorno, da tenere fuori da Drive.

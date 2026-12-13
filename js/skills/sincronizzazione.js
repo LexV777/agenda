@@ -25,6 +25,13 @@ const OGNI = 5 * 60000; // controllo mentre l'agenda è aperta
 const CONF = 'locale.sincro'; // «locale.»: restano su questo dispositivo e fuori dal backup
 const CHIAVE = 'locale.sincro.chiave';
 const PASS = 'locale.sincro.permesso';
+// Rinnovo da solo: il permesso di Google dura un'ora. Aprendo l'agenda dopo l'ora, l'agenda va da Google senza
+// domande (prompt=none) e torna col permesso nuovo. Se Google vuole qualcosa (accedere, scegliere l'account) si torna
+// al tocco sulla nuvola; dopo un tentativo non riuscito si aspetta, e dopo MAX_FALLITI di fila su questo dispositivo
+// si smette (riprende ricollegando). { falliti, quando }
+const RINNOVO = 'locale.sincro.rinnovo';
+const PAUSA_RINNOVO = 6 * 3600e3;
+const MAX_FALLITI = 3;
 const FORMA_ID_CLIENT = /^[\w-]+\.apps\.googleusercontent\.com$/;
 
 const ICONA =
@@ -130,7 +137,7 @@ export default {
   id: 'sincronizzazione',
   nome: 'Sincronizzazione',
   descrizione: "La stessa agenda su tablet e PC: una copia cifrata con la tua frase segreta nel tuo Google Drive, che si allinea da sola.",
-  versione: '1.3.0',
+  versione: '1.4.0',
 
   installa(agenda) {
     const { h, cal } = agenda;
@@ -227,6 +234,7 @@ export default {
 
     async function vaiDaGoogle(clientId, scopo) {
       const stato = inBase64(crypto.getRandomValues(new Uint8Array(18))).replace(/[^A-Za-z0-9]/g, '');
+      const silenzioso = scopo === 'rinnovo';
       await agenda.dati.salvaOra();
       await agenda.impostazioni.scrivi(RITORNO, { stato, scopo, clientId, ora: Date.now() });
       const u = new URL(AUTORIZZA);
@@ -237,9 +245,40 @@ export default {
         scope: PERMESSO,
         include_granted_scopes: 'true',
         state: stato,
+        ...(silenzioso ? { prompt: 'none' } : {}), // nessuna domanda: o dà il permesso subito, o torna con un errore
       }).toString();
-      location.assign(u.href);
+      // il rinnovo da solo non lascia la pagina di Google nella cronologia: «indietro» non ci riporta lì
+      if (silenzioso) location.replace(u.href);
+      else location.assign(u.href);
       return new Promise(() => {}); // l'agenda si chiude: riprende al ritorno
+    }
+
+    function puoRinnovare() {
+      const r = leggi(RINNOVO) || {};
+      if ((r.falliti || 0) >= MAX_FALLITI) return false;
+      return !r.falliti || Date.now() - (r.quando || 0) > PAUSA_RINNOVO;
+    }
+
+    async function rinnovoFallito() {
+      const falliti = ((leggi(RINNOVO) || {}).falliti || 0) + 1;
+      await agenda.impostazioni.scrivi(RINNOVO, { falliti, quando: Date.now() });
+      return falliti;
+    }
+
+    function chiediTocco(testo = 'Allinea l’agenda con Drive: Google chiede un tocco per dare il permesso.') {
+      agenda.ui.avviso(testo, { durata: 12000, azione: { etichetta: 'Allinea', fn: tocca } });
+    }
+
+    /**
+     * Se il permesso è scaduto, va da Google a rinnovarlo senza domande. Solo con la pagina in vista, in linea e senza
+     * finestre aperte (es. un messaggio vocale da confermare): andare da Google ricarica l'agenda. true se parte.
+     */
+    function rinnovaSeServe() {
+      if (!pronta() || permessoValido() || stato === 'frase') return false;
+      if (navigator.onLine === false || document.visibilityState !== 'visible') return false;
+      if (document.querySelector('dialog[open]') || !puoRinnovare()) return false;
+      vaiDaGoogle(conf.clientId, 'rinnovo').catch(() => {});
+      return true;
     }
 
     // la risposta di Google, se l'agenda si è appena aperta tornando da lì: tolta subito dall'indirizzo
@@ -250,10 +289,32 @@ export default {
       return Object.fromEntries(p);
     })();
 
+    /** Al ritorno dal rinnovo da solo: col permesso si allinea in silenzio; senza, si torna al tocco. */
+    async function finisciRinnovo(r, valido) {
+      if (valido && !r.error && String(r.scope || '').split(' ').includes(PERMESSO) && r.access_token) {
+        permesso = { valore: r.access_token, scade: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
+        await agenda.impostazioni.scrivi(PASS, permesso);
+        await agenda.impostazioni.scrivi(RINNOVO, null);
+        const esito = await allinea().catch(() => null);
+        if (esito?.arrivate || esito?.ricreato) agenda.ui.avviso(racconta(esito), { durata: 4000 });
+        return;
+      }
+      const falliti = await rinnovoFallito();
+      mostraStato('serve-permesso');
+      chiediTocco(
+        falliti >= MAX_FALLITI
+          ? 'Google non rinnova il permesso da solo su questo dispositivo (vuole un accesso o la scelta dell’account): per allineare tocca la nuvola.'
+          : undefined,
+      );
+    }
+
     /** Al ritorno da Google: controlla che sia la risposta attesa, tiene il permesso e riprende da dove si era. */
     async function riprendiDaGoogle(r) {
       const atteso = leggi(RITORNO);
       await agenda.impostazioni.scrivi(RITORNO, null);
+      if (atteso?.scopo === 'rinnovo') {
+        return finisciRinnovo(r, atteso.stato === r.state && Date.now() - atteso.ora <= ATTESA_RITORNO);
+      }
       if (!atteso || atteso.stato !== r.state || Date.now() - atteso.ora > ATTESA_RITORNO) {
         agenda.ui.avviso('La risposta di Google non era attesa: riprova dalla nuvola.', { durata: 8000 });
         return;
@@ -696,6 +757,7 @@ export default {
     /** Il collegamento, una volta avuto il permesso: cerca il file su Drive, oppure lo crea con una frase nuova. */
     async function dopoPermesso(clientId) {
       try {
+        await agenda.impostazioni.scrivi(RINNOVO, null); // ricollegando, il rinnovo da solo riprova
         await salvaConf({ clientId });
         const file = await cercaFile();
         if (file) {
@@ -802,8 +864,12 @@ export default {
       if (!String(k).startsWith('locale.')) cambiatoQui();
     });
 
-    addEventListener('online', () => allinea().catch(() => {}));
+    addEventListener('online', () => {
+      if (!rinnovaSeServe()) allinea().catch(() => {});
+    });
     document.addEventListener('visibilitychange', () => {
+      // tornando all'agenda dopo l'ora del permesso (l'app era rimasta aperta dietro): si rinnova da solo
+      if (document.visibilityState === 'visible' && rinnovaSeServe()) return;
       if (!pronta() || !permessoValido()) return;
       if (document.visibilityState === 'hidden') {
         if (modificheDa) allinea().catch(() => {});
@@ -815,26 +881,30 @@ export default {
       if (document.visibilityState === 'visible' && pronta() && permessoValido()) allinea().catch(() => {});
     }, OGNI);
 
-    agenda.aggancia('avvio', () => {
+    agenda.aggancia('avvio', async () => {
       if (risposta) {
         riprendiDaGoogle(risposta).catch(e => agenda.ui.avviso(`Collegamento non riuscito: ${e.message || e}.`, { durata: 10000 }));
         return;
+      }
+      // partiti per un rinnovo da solo e tornati senza risposta (indietro, pagina di Google che non arriva): non riuscito,
+      // e niente secondo giro subito
+      if (leggi(RITORNO)?.scopo === 'rinnovo') {
+        await agenda.impostazioni.scrivi(RITORNO, null);
+        await rinnovoFallito();
       }
       if (!pronta()) {
         mostraStato('spento');
         return;
       }
-      caricaGoogle().catch(() => {});
       mostraStato(permessoValido() ? 'in-corso' : 'serve-permesso');
+      if (rinnovaSeServe()) return; // si va da Google e si torna
+      caricaGoogle().catch(() => {});
       setTimeout(() => {
         if (permessoValido()) {
           allinea().catch(() => {});
           return;
         }
-        agenda.ui.avviso('Allinea l’agenda con Drive: Google chiede un tocco per dare il permesso.', {
-          durata: 12000,
-          azione: { etichetta: 'Allinea', fn: tocca },
-        });
+        chiediTocco();
       }, 1500);
     });
   },
